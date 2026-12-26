@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { profileUpdateSchema, signInSchema } from '@campuz360/contracts';
+import { shellUrl } from '@campuz360/auth';
 import { createClient, getUser } from '@campuz360/auth/server';
 
 export async function signInAction(formData: FormData) {
@@ -43,10 +44,11 @@ export async function signOutAction() {
 }
 
 export async function resetPasswordAction(formData: FormData) {
-  const email = String(formData.get('email') ?? '');
+  const email = String(formData.get('email') ?? '').trim();
+  if (!email) return;
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/nexus/login`,
+    redirectTo: shellUrl('/nexus/reset'),
   });
   return;
 }

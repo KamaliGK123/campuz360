@@ -37,7 +37,7 @@ export default function LoginPage() {
           </Button>
         </form>
       </Card>
-      <Card>
+      <Card id="forgot-password">
         <h2 className="mb-3 font-bold">Forgot password</h2>
         <form action={resetPasswordAction} className="flex gap-2">
           <Input name="email" type="email" required placeholder="Email" />
