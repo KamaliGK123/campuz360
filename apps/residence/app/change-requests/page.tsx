@@ -13,13 +13,13 @@ import {
   listTotalPages,
   parseListQuery,
 } from '@campuz360/ui';
-import { ChangeRequestActions } from '../../components/ChangeRequestActions';
-import { ChangeRequestItemCard } from '../../components/ChangeRequestItemCard';
-import { isProfileActive } from '../../lib/active-user';
-import { parseChangeRequestFilter } from '../../lib/change-requests';
-import { loadChangeRequests } from '../../lib/change-requests-data';
-import { loadCampusInboxPreview } from '../../lib/inbox-preview';
-import { RESIDENCE_NAV } from '../../lib/nav';
+import { ChangeRequestActions } from '@/components/ChangeRequestActions';
+import { ChangeRequestItemCard } from '@/components/ChangeRequestItemCard';
+import { isProfileActive } from '@/lib/active-user';
+import { parseChangeRequestFilter } from '@/lib/change-requests';
+import { loadChangeRequests } from '@/lib/change-requests-data';
+import { loadCampusInboxPreview } from '@/lib/inbox-preview';
+import { RESIDENCE_NAV } from '@/lib/nav';
 
 export default async function ChangeRequestsPage({
   searchParams,
