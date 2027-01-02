@@ -23,7 +23,7 @@ export async function createBuildingAction(formData: FormData) {
   const { data, error } = await supabase.from('residence_buildings').insert({ name: input.name }).select('id').single();
   if (error || !data) return campusFail('Could not add building');
   if (input.rooms > 0) {
-    const rows = Array.from({ length: input.rooms }, (_, i) => ({ building_id: data.id, room_number: String(i + 1).padStart(3, '0'), capacity: 1 }));
+    const rows = Array.from({ length: input.rooms }, (_, i) => ({ building_id: data.id, room_number: String(i + 1).padStart(3, '0'), capacity: null }));
     const { error: roomError } = await supabase.from('residence_rooms').insert(rows);
     if (roomError) return campusFail('Building added without rooms', 'Could not create the rooms.');
   }

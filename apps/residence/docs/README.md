@@ -14,6 +14,7 @@ Campuz360 is a Shell-hosted vertical MFE platform on shared Supabase. **Residenc
 | Concern | Location |
 | --- | --- |
 | My room, allocations, admin inventory | [`app/page.tsx`](../app/page.tsx) |
+| Room types, buildings & rooms admin | [`app/facilities/page.tsx`](../app/facilities/page.tsx) |
 | Room-change requests | [`app/change-requests/page.tsx`](../app/change-requests/page.tsx) |
 | Maintenance tickets | [`app/maintenance/page.tsx`](../app/maintenance/page.tsx) |
 | Schema + RLS | `supabase/migrations/*residence_housing*` |
@@ -23,6 +24,7 @@ Campuz360 is a Shell-hosted vertical MFE platform on shared Supabase. **Residenc
 | Path | Purpose |
 | --- | --- |
 | `/residence` | Housing landing with campus sidebar, module hero, my room, recent own room-change requests, and dated building alerts. Room-change, add building, announce, and room management forms open from their buttons |
+| `/residence/facilities` | Admin-only (`residence.admin`) management for campus-wide room types, buildings, rooms, and optional seating capacity (soft-deactivation only) |
 | `/residence/change-requests` | Resident room-change request history and statuses (`pending`, `approved`, `rejected`), scoped to own requests; admins filter and approve/reject pending requests |
 | `/residence/maintenance` | Ticket list with reported or closed dates; **Report issue** opens a drawer with a rich-text description; staff close/update tickets |
 
@@ -30,7 +32,8 @@ Campuz360 is a Shell-hosted vertical MFE platform on shared Supabase. **Residenc
 
 | Table | Role |
 | --- | --- |
-| `residence_buildings` / `residence_rooms` | Inventory |
+| `residence_room_types` | Campus-wide room classifications (`Conference Room`, `Auditorium`, `Classroom` seeded; unique case-insensitive name, soft-deactivation via `is_active`) |
+| `residence_buildings` / `residence_rooms` | Inventory (rooms carry nullable `room_type_id` and nullable `capacity` with no default; blank means unknown, not 1) |
 | `residence_allocations` | Who lives where; check-in/out |
 | `residence_change_requests` | Room-change workflow |
 | `residence_maintenance` | Tickets |
@@ -68,6 +71,10 @@ pnpm --filter @campuz360/residence dev   # http://localhost:3005/residence
 ## Toast feedback
 
 Room status, assign, check-in, check-out, room-change, maintenance, and building alerts toast the result. Full or maintenance rooms fail with a safe error toast. Published building alerts use a share toast.
+
+## Server-side room contract for Pulse (PLS-07 / PLS-08)
+
+Pulse must read spaces from Residence tables instead of creating a duplicate facilities catalogue. Use `ResidenceSpaceContract` in [`lib/room-types.ts`](../lib/room-types.ts): query `residence_rooms` joined with `residence_buildings(name, is_active)` and `residence_room_types(name, is_active)`, filtering `is_active = true`, and treat `capacity: null` as unknown capacity.
 
 ## Must not
 

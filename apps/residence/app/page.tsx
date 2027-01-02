@@ -76,7 +76,7 @@ export default async function ResidenceHome({
     getUserPermissions(user.id),
     supabase
       .from('residence_buildings')
-      .select('*, residence_rooms(*, residence_allocations(*))', { count: 'exact' })
+      .select('*, residence_rooms(*, residence_room_types(name), residence_allocations(*))', { count: 'exact' })
       .order(buildingSort, { ascending: buildingDir === 'asc' })
       .range(from, to),
     supabase
@@ -320,9 +320,14 @@ export default async function ResidenceHome({
       ) : null}
       {isAdmin ? (
         <>
-          <div className="mb-3">
-            <h2 className="text-xl font-extrabold tracking-tight">Buildings</h2>
-            <p className="mt-1 text-sm text-mut">Use cards view for room inventory tools.</p>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight">Buildings</h2>
+              <p className="mt-1 text-sm text-mut">Use cards view for room inventory tools.</p>
+            </div>
+            <Button asChild size="sm" variant="outline">
+              <a href="/residence/facilities">Manage room types &amp; rooms</a>
+            </Button>
           </div>
           <ListToolbar
             action="/residence"

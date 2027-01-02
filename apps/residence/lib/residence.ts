@@ -30,7 +30,7 @@ export function checkRoomAvailability(
     return { ok: false, title: 'Room unavailable', description: 'This room is under maintenance.' };
   }
   const occupied = countActiveAllocations(room.residence_allocations);
-  if (occupied >= (room.capacity ?? 0)) {
+  if (room.capacity !== null && room.capacity !== undefined && occupied >= room.capacity) {
     return { ok: false, title: 'Room full', description: 'This room has no remaining capacity.' };
   }
   return { ok: true };

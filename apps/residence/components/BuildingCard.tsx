@@ -8,6 +8,7 @@ import {
 } from '../app/actions';
 import { countActiveAllocations } from '../lib/residence';
 import { RESIDENCE_ACCENT } from '../lib/nav';
+import { formatRoomCapacity } from '../lib/room-types';
 
 interface ProfileOption {
   id: string;
@@ -23,14 +24,24 @@ interface RoomRow {
   id: string;
   room_number: string;
   status: string;
-  capacity: number;
+  capacity: number | null;
+  is_active?: boolean;
+  residence_room_types?: { name: string } | { name: string }[] | null;
   residence_allocations?: AllocationRow[];
+}
+
+function getRoomTypeName(room: RoomRow): string | null {
+  if (!room.residence_room_types) return null;
+  return Array.isArray(room.residence_room_types)
+    ? (room.residence_room_types[0]?.name ?? null)
+    : room.residence_room_types.name;
 }
 
 interface BuildingCardProps {
   building: {
     id: string;
     name: string;
+    is_active?: boolean;
     residence_rooms?: RoomRow[];
   };
   profiles: ProfileOption[];
@@ -62,10 +73,14 @@ export const BuildingCard = ({ building, profiles }: BuildingCardProps) => (
         <div key={room.id} className="rounded-xl border border-line bg-bg/60 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b>Room {room.room_number}</b>
-            <Badge>{room.status}</Badge>
+            <div className="flex flex-wrap gap-1.5">
+              {getRoomTypeName(room) ? <Badge>{getRoomTypeName(room)}</Badge> : null}
+              {room.is_active === false ? <Badge tone="warn">inactive</Badge> : null}
+              <Badge>{room.status}</Badge>
+            </div>
           </div>
           <p className="text-xs text-mut">
-            Capacity {room.capacity} · Allocated {countActiveAllocations(room.residence_allocations)}
+            {formatRoomCapacity(room.capacity)} · Allocated {countActiveAllocations(room.residence_allocations)}
           </p>
           <FormModal label={`Manage room ${room.room_number}`} title={`Manage room ${room.room_number}`} className="group mt-2">
             <CampusToastForm

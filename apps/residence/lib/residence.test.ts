@@ -40,12 +40,19 @@ describe('countActiveAllocations & checkRoomAvailability', () => {
     ).toMatchObject({ ok: false, title: 'Room full' });
   });
 
-  it('allows assignment when previous occupant checked out', () => {
+  it('allows assignment when previous occupant checked out or capacity is unknown', () => {
     expect(
       checkRoomAvailability({
         status: 'available',
         capacity: 1,
         residence_allocations: [{ checked_out_at: '2026-12-01T00:00:00Z' }],
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      checkRoomAvailability({
+        status: 'available',
+        capacity: null,
+        residence_allocations: [{ checked_out_at: null }],
       }),
     ).toEqual({ ok: true });
   });
