@@ -16,7 +16,7 @@ export default async function FacilitiesPage() {
     getUserPermissions(user.id),
     userHasPermission(user.id, 'residence.admin'),
   ]);
-  if (!isAdmin) redirect('/residence');
+  if (!isAdmin) redirect('/');
 
   const supabase = await createClient();
   const [inbox, { data: roomTypeRows, error: typeError }, { data: buildingRows, error: buildingError }] =

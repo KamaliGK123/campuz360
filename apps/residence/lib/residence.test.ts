@@ -68,14 +68,24 @@ describe('isRoomStatus', () => {
 });
 
 describe('validateBuildingInput', () => {
-  it('validates building name and integer room counts', () => {
-    expect(validateBuildingInput(makeForm({ name: '   ', rooms: '5' }))).toMatchObject({ ok: false });
-    expect(validateBuildingInput(makeForm({ name: 'North', rooms: '-1' }))).toMatchObject({ ok: false });
-    expect(validateBuildingInput(makeForm({ name: 'North', rooms: '2.5' }))).toMatchObject({ ok: false });
-    expect(validateBuildingInput(makeForm({ name: ' North ', rooms: '10' }))).toEqual({
+  const TYPE_ID = '22222222-2222-4222-8222-222222222222';
+
+  it('validates building name, integer room counts, and required active room type when rooms > 0', () => {
+    expect(validateBuildingInput(makeForm({ name: '   ', rooms: '5', roomTypeId: TYPE_ID }))).toMatchObject({ ok: false });
+    expect(validateBuildingInput(makeForm({ name: 'North', rooms: '-1', roomTypeId: TYPE_ID }))).toMatchObject({ ok: false });
+    expect(validateBuildingInput(makeForm({ name: 'North', rooms: '2.5', roomTypeId: TYPE_ID }))).toMatchObject({ ok: false });
+    expect(validateBuildingInput(makeForm({ name: 'North', rooms: '10' }))).toMatchObject({ ok: false });
+    expect(validateBuildingInput(makeForm({ name: ' North ', rooms: '0' }))).toEqual({
+      ok: true,
+      name: 'North',
+      rooms: 0,
+      roomTypeId: null,
+    });
+    expect(validateBuildingInput(makeForm({ name: ' North ', rooms: '10', roomTypeId: TYPE_ID }))).toEqual({
       ok: true,
       name: 'North',
       rooms: 10,
+      roomTypeId: TYPE_ID,
     });
   });
 });
